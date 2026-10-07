@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NLP News Classifier Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #080d16;
+            color: #f1f5f9;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+
+            /* Aksesoris Background 1: Efek Glow Neon AI & Pola Grid Halus */
+            background-image:
+                radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 15% 75%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 45px 45px, 45px 45px;
+        }
+
+        /* Aksesoris Background 2: Pola Arsitektur Jaringan Saraf Tiruan (Neural Network Mesh) */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* SVG Gambar Arsitektur Jaringan Saraf (Input -> Hidden -> Output Layers) */
+            background-image: url('data:image/svg+xml,%3Csvg width="100%25" height="100%25" xmlns="http://www.w3.org/2000/svg"%3%3Cg stroke="%236366f1" stroke-width="0.7" opacity="0.12"%3%3C!-- Garis Koneksi Antar Saraf --%3%3Cline x1="10%25" y1="20%25" x2="25%25" y2="35%25" /%3%3Cline x1="10%25" y1="20%25" x2="25%25" y2="15%25" /%3%3Cline x1="25%25" y1="15%25" x2="45%25" y2="25%25" /%3%3Cline x1="25%25" y1="35%25" x2="45%25" y2="25%25" /%3%3Cline x1="45%25" y1="25%25" x2="60%25" y2="15%25" /%3%3Cline x1="45%25" y1="25%25" x2="60%25" y2="40%25" /%3%3C!-- Koneksi Sisi Kanan --%3%3Cline x1="90%25" y1="65%25" x2="75%25" y2="50%25" /%3%3Cline x1="90%25" y1="65%25" x2="75%25" y2="75%25" /%3%3Cline x1="75%25" y1="50%25" x2="55%25" y2="60%25" /%3%3Cline x1="75%25" y1="75%25" x2="55%25" y2="60%25" /%3%3C/g%3%3Cg fill="%2338bdf8" opacity="0.25"%3%3C!-- Node Saraf Aktif (Synapses) --%3%3Ccircle cx="10%25" cy="20%25" r="4" fill="%236366f1" /%3%3Ccircle cx="25%25" cy="15%25" r="5" /%3%3Ccircle cx="25%25" cy="35%25" r="5" /%3%3Ccircle cx="45%25" cy="25%25" r="6" fill="%23a855f7" /%3%3Ccircle cx="60%25" cy="15%25" r="4" /%3%3Ccircle cx="60%25" cy="40%25" r="5" /%3%3Ccircle cx="90%25" cy="65%25" r="4" fill="%236366f1" /%3%3Ccircle cx="75%25" cy="50%25" r="5" /%3%3Ccircle cx="75%25" cy="75%25" r="5" /%3%3Ccircle cx="55%25" cy="60%25" r="6" fill="%23a855f7" /%3%3C/g%3%3C/svg%3%3E');
+            background-repeat: no-repeat;
+            background-size: cover;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navbar Premium */
+        .navbar {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar h1 {
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        /* Tombol Riwayat Kustom Premium */
+        .navbar a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar a:hover {
+            color: #fff;
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.15);
+        }
+
+        .navbar a:hover svg {
+            transform: rotate(-15deg);
+            color: #818cf8;
+        }
+
+        .navbar a svg {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        /* Hero Header Section */
+        .hero-section {
+            padding: 50px 24px 60px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-section p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            max-width: 580px;
+            line-height: 1.6;
+        }
+
+        /* Animasi SVG mengambang */
+        .tech-illustration {
+            width: 130px;
+            height: 130px;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 10px 20px rgba(99, 102, 241, 0.3));
+            animation: floatSmooth 5s ease-in-out infinite;
+        }
+
+        @keyframes floatSmooth {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-12px) rotate(2deg);
+            }
+        }
+
+        /* Container Main Halaman */
+        .container {
+            max-width: 800px;
+            margin: 0 auto 60px auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Card Wrapper Modern */
+        .card {
+            background: rgba(22, 30, 49, 0.65);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        .card h3 {
+            font-size: 1.05rem;
+            color: #e2e8f0;
+            margin-bottom: 18px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Textarea UI */
+        textarea {
+            width: 100%;
+            height: 160px;
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: #fff;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(11, 17, 30, 0.6);
+        }
+
+        textarea:focus {
+            border-color: #6366f1;
+            background: rgba(11, 17, 30, 0.9);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        textarea::placeholder {
+            color: #475569;
+        }
+
+        /* Custom Warning Error Text */
+        .error-message {
+            color: #f87171;
+            font-size: 0.88rem;
+            margin-top: 10px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tombol Submit Elegan */
+        button {
+            margin-top: 18px;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            color: #fff;
+            border: none;
+            padding: 14px 36px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.5);
+            background: linear-gradient(135deg, #5850ec 0%, #6875f5 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Result Cards Styles */
+        .result-card {
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-width: 1px;
+            border-style: solid;
+        }
+
+        .result-hoaks {
+            background: rgba(254, 226, 226, 0.04);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .result-faktual {
+            background: rgba(220, 252, 231, 0.03);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .result-label {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .label-hoaks {
+            color: #f87171;
+        }
+
+        .label-faktual {
+            color: #4ade80;
+        }
+
+        /* Confidence Progress Bar */
+        .confidence-container {
+            margin-bottom: 24px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .confidence-text {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .confidence-text strong {
+            color: #fff;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.08);
+            height: 8px;
+            border-radius: 99px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .result-hoaks .progress-bar-fill {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+
+        .result-faktual .progress-bar-fill {
+            background: linear-gradient(90deg, #22c55e, #4ade80);
+        }
+
+        /* Linguistic Features / Badges Layout */
+        .features-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .features {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .feature-badge {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .feature-prefix {
+            color: #818cf8;
+            font-weight: 600;
+        }
+
+        /* Modal Konfirmasi Logout */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 6, 12, 0.75);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: rgba(22, 30, 49, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 20px;
+            padding: 32px;
+            width: 100%;
+            max-width: 360px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            animation: modalPop 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px auto;
+        }
+
+        .modal-icon svg {
+            width: 24px;
+            height: 24px;
+            color: #f87171;
+        }
+
+        .modal-icon.success {
+            background: rgba(74, 222, 128, 0.1);
+            border-color: rgba(74, 222, 128, 0.3);
+        }
+
+        .modal-icon.success svg {
+            color: #4ade80;
+        }
+
+        .modal-btn-ok {
+            width: 100%;
+            margin-top: 0;
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            justify-content: center;
+        }
+
+        .modal-box h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .modal-box p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button,
+        .modal-actions a {
+            margin-top: 0;
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: none;
+            font-size: 0.88rem;
+            border-radius: 12px;
+        }
+
+        .modal-btn-cancel {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+        }
+
+        .modal-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .modal-btn-confirm {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.35);
+        }
+
+        .modal-btn-confirm:hover {
+            background: linear-gradient(135deg, #e11d1d 0%, #f45252 100%);
+            box-shadow: 0 8px 22px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Modal hasil klasifikasi — lebih lebar, mendekati ukuran area input */
+        .modal-box-lg {
+            max-width: 720px;
+            text-align: left;
+            padding: 36px;
+        }
+
+        .modal-box-lg.result-hoaks {
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .modal-box-lg.result-faktual {
+            border-color: rgba(34, 197, 94, 0.35);
+        }
+
+        .modal-actions .modal-btn-cancel,
+        .modal-actions .modal-btn-print {
+            text-decoration: none;
+        }
+
+        .modal-btn-print {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            color: #fff;
+        }
+
+        .modal-btn-print:hover {
+            background: linear-gradient(135deg, #5850ec 0%, #6875f5 100%);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .container {
+                padding: 0 16px;
+            }
+
+            .card {
+                padding: 22px;
+            }
+
+            .hero-section h2 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <h1>🔍 Deteksi Hoaks</h1>
+        <div style="display: flex; gap: 12px;">
+            <a href="/history">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 8v4l3 3" />
+                    <circle cx="12" cy="12" r="10" />
+                </svg>
+                <span>Riwayat Klasifikasi</span>
+            </a>
+            <a href="/logout" id="logoutLink">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <svg class="tech-illustration" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+                d="M20 4H4C2.89543 4 2 4.89543 2 6V16C2 17.1046 2.89543 18 4 18H20C21.1046 18 22 17.1046 22 16V6C22 4.89543 21.1046 4 20 4Z"
+                stroke="#6366f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 18V22" stroke="#6366f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M7 22H17" stroke="#6366f1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6 8L10 12L6 16" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round" />
+            <path d="M12 16H18" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <h2>Natural Language Processing Classifier</h2>
+        <p>Analisis keaslian teks berita secara real-time menggunakan ekstraksi parameter pola linguistik.</p>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                </svg>
+                Masukkan teks berita yang ingin diklasifikasi
+            </h3>
+
+            <form id="classifierForm" method="post" action="/classify">
+                <textarea id="newsText" name="text"
+                    placeholder="Tulis atau tempel Judul dari berita di sini...">{{ input_text or '' }}</textarea>
+
+                <div id="errorWarning" class="error-message">
+                    ⚠️ Teks berita wajib diisi sebelum melakukan klasifikasi!
+                </div>
+
+                <button type="submit">
+                    <span>Mulai Proses Analisis</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="modal-overlay active" id="resultModal">
+            <div class="modal-box modal-box-lg {{ 'result-hoaks' if result.label == 'Hoaks' else 'result-faktual' }}">
+                <div class="result-label {{ 'label-hoaks' if result.label == 'Hoaks' else 'label-faktual' }}">
+                    {{ '⚠️ TERDETEKSI HOAKS' if result.label == 'Hoaks' else '✅ TERVERIFIKASI FAKTUAL' }}
+                </div>
+
+                <div class="confidence-container">
+                    <div class="confidence-text">
+                        <span>Tingkat Keyakinan Klasifikasi (Confidence Rate)</span>
+                        <strong>{{ result.confidence }}%</strong>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: {{ result.confidence }}%"></div>
+                    </div>
+                </div>
+
+                <div class="features-title">Fitur Komputasi Teks</div>
+                <div class="features">
+                    <div class="feature-badge">
+                        <span class="feature-prefix">f₁</span> Tanda Baca: {{ result.rule_features['f1_punctuation'] }}
+                    </div>
+                    <div class="feature-badge">
+                        <span class="feature-prefix">f₂</span> Kapitalisasi: {{
+                        result.rule_features['f2_capitalization'] }}
+                    </div>
+                    <div class="feature-badge">
+                        <span class="feature-prefix">f₃</span> Panjang Kalimat: {{
+                        result.rule_features['f3_sentence_length'] }}
+                    </div>
+                </div>
+
+                <div class="modal-actions" style="margin-top: 28px;">
+                    <a href="/" class="modal-btn-cancel">Kembali ke Halaman Utama</a>
+                    <a href="/cetak/{{ history_id }}" class="modal-btn-print">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9V2h12v7" />
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <rect x="6" y="14" width="12" height="8" />
+                        </svg>
+                        Cetak
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Modal Konfirmasi Logout -->
+    <div class="modal-overlay" id="logoutModal">
+        <div class="modal-box">
+            <div class="modal-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+            </div>
+            <h3>Keluar dari akun?</h3>
+            <p>Anda perlu login kembali untuk mengakses dashboard ini.</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn-cancel" id="logoutCancel">Batal</button>
+                <button type="button" class="modal-btn-confirm" id="logoutConfirm">Ya, Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Login Berhasil -->
+    <div class="modal-overlay" id="loginSuccessModal">
+        <div class="modal-box">
+            <div class="modal-icon success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M20 6L9 17l-5-5" />
+                </svg>
+            </div>
+            <h3>Login berhasil</h3>
+            <p>Selamat datang kembali! Anda sudah bisa mulai menganalisis teks berita.</p>
+            <button type="button" class="modal-btn-ok" id="loginSuccessOk">Lanjut</button>
+        </div>
+    </div>
+
+    <script>
+        const authParams = new URLSearchParams(window.location.search);
+        if (authParams.get('login_success') === '1') {
+            document.getElementById('loginSuccessModal').classList.add('active');
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        document.getElementById('loginSuccessOk').addEventListener('click', function () {
+            document.getElementById('loginSuccessModal').classList.remove('active');
+        });
+
+        document.getElementById('classifierForm').addEventListener('submit', function (event) {
+            const textarea = document.getElementById('newsText');
+            const warning = document.getElementById('errorWarning');
+
+            if (textarea.value.trim() === "") {
+                event.preventDefault();
+                warning.style.display = 'flex';
+                textarea.style.borderColor = '#ef4444';
+                textarea.focus();
+            } else {
+                warning.style.display = 'none';
+                textarea.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+            }
+        });
+
+        const logoutLink = document.getElementById('logoutLink');
+        const logoutModal = document.getElementById('logoutModal');
+        const logoutCancel = document.getElementById('logoutCancel');
+        const logoutConfirm = document.getElementById('logoutConfirm');
+
+        logoutLink.addEventListener('click', function (event) {
+            event.preventDefault();
+            logoutModal.classList.add('active');
+        });
+
+        logoutCancel.addEventListener('click', function () {
+            logoutModal.classList.remove('active');
+        });
+
+        logoutModal.addEventListener('click', function (event) {
+            if (event.target === logoutModal) {
+                logoutModal.classList.remove('active');
+            }
+        });
+
+        logoutConfirm.addEventListener('click', function () {
+            window.location.href = '/logout';
+        });
+
+        const resultModal = document.getElementById('resultModal');
+        if (resultModal) {
+            resultModal.addEventListener('click', function (event) {
+                if (event.target === resultModal) {
+                    window.location.href = '/';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

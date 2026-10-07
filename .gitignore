@@ -1,0 +1,26 @@
+# ===== Environment / secrets =====
+.env
+!.env.example
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ===== Model & dataset besar (tidak ikut ke GitHub, batas file GitHub 100 MB) =====
+models/hybrid_model.pt
+ml/final_merge_dataset.csv
+ml/*.xlsx
+
+# ===== Folder clone lain di dalam project =====
+-hoax_detektion_indonesian_news/
+
+# ===== Editor / OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

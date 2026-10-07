@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Klasifikasi - NLP News Classifier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #070b12;
+            color: #f1f5f9;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* --- BACKGROUND MANAGEMENT (FIXED & FULL HEIGHT MATCHING DESIGN) --- */
+        .bg-ai-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 15% 75%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 45px 45px, 45px 45px;
+            background-attachment: fixed;
+        }
+
+        .bg-nn-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- ANIMASI JARINGAN SARAF BERGERAK (NEURAL FLOW) --- */
+        .network-line {
+            stroke-dasharray: 10, 15;
+            animation: neuralFlow 8s linear infinite;
+        }
+
+        .network-line-reverse {
+            stroke-dasharray: 12, 18;
+            animation: neuralFlowReverse 10s linear infinite;
+        }
+
+        .pulse-node {
+            animation: nodePulse 3s ease-in-out infinite alternate;
+            transform-origin: center;
+        }
+
+        @keyframes neuralFlow {
+            to {
+                stroke-dashoffset: -100;
+            }
+        }
+
+        @keyframes neuralFlowReverse {
+            to {
+                stroke-dashoffset: 100;
+            }
+        }
+
+        @keyframes nodePulse {
+            0% {
+                r: 4;
+                opacity: 0.4;
+            }
+
+            100% {
+                r: 7;
+                opacity: 0.8;
+                filter: drop-shadow(0 0 8px #818cf8);
+            }
+        }
+
+        /* Navbar Premium */
+        .navbar {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar h1 {
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        /* Tombol Kembali Premium */
+        .navbar a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.03);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar a:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(-2px);
+        }
+
+        /* Container Main */
+        .container {
+            max-width: 1000px;
+            margin: 50px auto 60px auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Glassmorphism Card Wrapper */
+        .card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Responsive Table UI */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(7, 11, 18, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.8);
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.08);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+            color: #fff;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* --- PERBAIKAN BADGE CSS (INLINE-FLEX UNTUK SEJAJAR HORIZONTAL) --- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            /* Mengunci emoji dan teks agar segaris lurus */
+            justify-content: center;
+            gap: 6px;
+            /* Memberikan jarak renggang ideal antara emoji & teks */
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            /* Mencegah teks turun baris baru */
+        }
+
+        .badge-hoaks {
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .badge-faktual {
+            background: rgba(34, 197, 94, 0.1);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        /* Confidence styling inside table */
+        .confidence-value {
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        /* Timestamp styling */
+        .timestamp {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        /* Empty State */
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 60px 0;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .container {
+                padding: 0 16px;
+                margin: 24px auto;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            td,
+            th {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-ai-container">
+        <svg class="bg-nn-svg" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#6366f1" stroke-width="1.2" opacity="0.25" fill="none">
+                <line x1="12%" y1="20%" x2="25%" y2="15%" class="network-line" />
+                <line x1="12%" y1="20%" x2="25%" y2="35%" class="network-line" />
+                <line x1="8%" y1="50%" x2="25%" y2="35%" class="network-line" />
+                <line x1="8%" y1="50%" x2="22%" y2="65%" class="network-line" />
+                <line x1="25%" y1="15%" x2="40%" y2="30%" class="network-line" />
+                <line x1="25%" y1="35%" x2="40%" y2="30%" class="network-line" />
+            </g>
+            <g stroke="#38bdf8" stroke-width="1.2" opacity="0.22" fill="none">
+                <line x1="90%" y1="65%" x2="78%" y2="50%" class="network-line-reverse" />
+                <line x1="90%" y1="65%" x2="80%" y2="78%" class="network-line-reverse" />
+                <line x1="78%" y1="50%" x2="62%" y2="55%" class="network-line-reverse" />
+                <line x1="80%" y1="78%" x2="62%" y2="55%" class="network-line-reverse" />
+            </g>
+            <g fill="#818cf8">
+                <circle cx="12%" cy="20%" r="5" class="pulse-node" />
+                <circle cx="8%" cy="50%" r="5" class="pulse-node" />
+                <circle cx="25%" cy="15%" r="5" fill="#38bdf8" class="pulse-node" />
+                <circle cx="25%" cy="35%" r="5" class="pulse-node" />
+                <circle cx="22%" cy="65%" r="5" class="pulse-node" />
+                <circle cx="40%" cy="30%" r="6" fill="#a855f7" class="pulse-node" />
+                <circle cx="90%" cy="65%" r="5" class="pulse-node" />
+                <circle cx="78%" cy="50%" r="5" fill="#38bdf8" class="pulse-node" />
+                <circle cx="80%" cy="78%" r="5" class="pulse-node" />
+                <circle cx="62%" cy="55%" r="6" fill="#a855f7" class="pulse-node" />
+            </g>
+        </svg>
+    </div>
+
+    <nav class="navbar">
+        <h1>🔍 Deteksi Hoaks</h1>
+        <a href="/">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Kembali ke Dasbor</span>
+        </a>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2>Riwayat Klasifikasi</h2>
+
+            {% if records %}
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 8%">#</th>
+                            <th style="width: 47%">Konten Teks Berita</th>
+                            <th style="width: 15%">Hasil Label</th>
+                            <th style="width: 15%">Keyakinan</th>
+                            <th style="width: 15%">Waktu Analisis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in records %}
+                        <tr>
+                            <td style="font-weight: 500; color: #64748b;">{{ loop.revindex }}</td>
+                            <td style="line-height: 1.5;">{{ r.text[:100] }}{% if r.text|length > 100 %}...{% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {{ 'badge-hoaks' if r.label == 'Hoaks' else 'badge-faktual' }}">{% if
+                                    r.label == 'Hoaks' %}⚠️ HOAKS{% else %}✅ FAKTUAL{% endif %}</span>
+                            </td>
+                            <td>
+                                <span class="confidence-value">{{ r.confidence }}%</span>
+                            </td>
+                            <td>
+                                <span class="timestamp">{{ r.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty">
+                <p>📭 Belum ada riwayat parameter pengujian berita yang tersimpan.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>
