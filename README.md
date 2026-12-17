@@ -3,7 +3,7 @@
 Aplikasi web untuk mendeteksi hoaks pada teks berita berbahasa Indonesia menggunakan model hybrid **IndoBERT** dan **rule-based feature** (tanda baca, kapitalisasi, panjang kalimat). Dibuat sebagai tugas akhir (skripsi) Program Studi Teknik Informatika.
 
 **Aset publik:**
-- Bobot model (Hugging Face): [Prakaz52/indobert-hoax-hybrid]([https://huggingface.co/Prakaz52/indobert-hoax-hybrid](https://huggingface.co/Prakaz52/indobert-hoax-hybrid/blob/main/models/hybrid_model.pt))
+- Bobot model (Hugging Face): [Prakaz52/indobert-hoax-hybrid](https://huggingface.co/Prakaz52/indobert-hoax-hybrid/blob/main/models/hybrid_model.pt))
 
 
 ## Fitur
