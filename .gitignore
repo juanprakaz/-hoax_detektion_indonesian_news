@@ -24,3 +24,6 @@ ml/*.xlsx
 .idea/
 .DS_Store
 Thumbs.db
+
+# ===== Cache Hugging Face (saat download model) =====
+.cache/

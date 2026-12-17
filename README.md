@@ -2,6 +2,8 @@
 
 Aplikasi web untuk mendeteksi hoaks pada teks berita berbahasa Indonesia menggunakan model hybrid **IndoBERT** dan **rule-based feature** (tanda baca, kapitalisasi, panjang kalimat). Dibuat sebagai tugas akhir (skripsi) Program Studi Teknik Informatika.
 
+**Bobot model:** [Prakaz52/indobert-hoax-hybrid](https://huggingface.co/Prakaz52/indobert-hoax-hybrid) (Hugging Face)
+
 ## Fitur
 
 - **Klasifikasi teks berita** → label **Hoaks** / **Faktual** beserta tingkat keyakinan (confidence).
@@ -29,6 +31,7 @@ Aplikasi web untuk mendeteksi hoaks pada teks berita berbahasa Indonesia menggun
 hoax_project/
 ├── main.py                 # FastAPI app: auth, klasifikasi, riwayat, cetak PDF
 ├── auth.py                 # Hash & verifikasi password
+├── download_model.py       # Unduh bobot model dari Hugging Face
 ├── reset_password.py       # Utility reset password user
 ├── check_model.py          # Cek isi & jumlah parameter model
 ├── test_predict.py         # Contoh pemakaian classifier
@@ -76,16 +79,28 @@ DB_NAME=hoax_db
 SESSION_SECRET=<random string panjang>
 ```
 
-### 4. Siapkan file model
+### 4. Unduh bobot model
 
-File besar berikut **tidak disertakan di repository** karena melebihi batas ukuran file GitHub (100 MB):
+Bobot model tersedia di Hugging Face: **[Prakaz52/indobert-hoax-hybrid](https://huggingface.co/Prakaz52/indobert-hoax-hybrid)**
+
+Cara termudah — unduh otomatis ke folder `models/`:
+
+```bash
+python download_model.py
+```
+
+Atau manual dengan Hugging Face CLI:
+
+```bash
+hf download Prakaz52/indobert-hoax-hybrid models/hybrid_model.pt --local-dir .
+```
 
 | File | Ukuran | Keterangan |
 |---|---|---|
-| `models/hybrid_model.pt` | ± 499 MB | Bobot model hybrid hasil training |
-| `ml/final_merge_dataset.csv` | ± 216 MB | Dataset gabungan hasil preprocessing |
+| `models/hybrid_model.pt` | ± 499 MB | Bobot model hybrid hasil training (dari Hugging Face) |
+| `ml/final_merge_dataset.csv` | ± 216 MB | Dataset gabungan hasil preprocessing; tidak disertakan, hanya diperlukan untuk melatih ulang |
 
-Letakkan `hybrid_model.pt` di folder `models/` (atau latih ulang dengan `python ml/train.py`), dan `final_merge_dataset.csv` di folder `ml/` jika ingin melatih ulang model.
+Untuk melatih ulang model, letakkan `final_merge_dataset.csv` di folder `ml/` lalu jalankan `python ml/train.py`.
 
 > Base model IndoBERT (`indobenchmark/indobert-base-p1`) akan diunduh otomatis dari Hugging Face saat pertama kali dijalankan.
 
